@@ -29,6 +29,7 @@ import android.provider.Settings
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
+import android.text.style.ImageSpan
 import android.text.style.StyleSpan
 import android.util.DisplayMetrics
 import android.view.Gravity
@@ -213,9 +214,9 @@ class OverlayService : Service() {
         if (view != null) return
         val tv = TextView(this).apply {
             setTextColor(Color.WHITE)
-            textSize = 11f
+            textSize = 12f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            setPadding(26, 10, 26, 10)
+            setPadding(28, 8, 28, 8)
             background = GradientDrawable().apply {
                 cornerRadius = 40f
                 setColor(Color.parseColor("#CC0A0305"))
@@ -253,6 +254,13 @@ class OverlayService : Service() {
         if (bold) setSpan(StyleSpan(Typeface.BOLD), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
+    private fun SpannableStringBuilder.icon(d: android.graphics.drawable.Drawable) {
+        val start = length
+        append(" ")
+        setSpan(ImageSpan(d, ImageSpan.ALIGN_BOTTOM), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    /** Gaya sama seperti layar utama: ikon kecil + angka. CPU, RAM, suhu, baterai, FPS. */
     private fun render(s: Map<String, Any>, fps: Int) {
         val v = view ?: return
         val total = (s["totalMb"] as Long).toDouble()
@@ -261,19 +269,24 @@ class OverlayService : Service() {
         val cpu = s["cpu"] as Int
         val temp = s["tempC"] as Double
         val bat = s["battery"] as Int
-        val red = Color.parseColor("#FF3B47")
-        val dim = Color.parseColor("#C9AEB3")
+        val hot = temp >= 42
+        val lowBat = bat <= 15
+        val warn = Color.parseColor("#FFB300")
         val sb = SpannableStringBuilder()
-        sb.part("CPU ", dim)
-        sb.part(if (cpu >= 0) "$cpu%" else "--", red, true)
-        sb.part("   RAM ", dim)
-        sb.part("$ramUsed%", Color.WHITE, true)
-        sb.part("   ", dim)
-        sb.part(String.format(Locale.US, "%.0f°C", temp), Color.WHITE, true)
-        sb.part("   BAT ", dim)
-        sb.part("$bat%", Color.WHITE, true)
-        sb.part("   FPS ", dim)
-        sb.part(if (fps >= 0) "$fps" else "--", red, true)
+        sb.icon(OverlayIcons.chip(this, "CPU"))
+        sb.part(if (cpu >= 0) " $cpu %" else " --", Color.WHITE, true)
+        sb.part("   ", Color.WHITE)
+        sb.icon(OverlayIcons.chip(this, "RAM"))
+        sb.part(" $ramUsed %", Color.WHITE, true)
+        sb.part("   ", Color.WHITE)
+        sb.icon(OverlayIcons.thermo(this, if (hot) warn else Color.WHITE))
+        sb.part(String.format(Locale.US, " %.0f °C", temp), if (hot) warn else Color.WHITE, true)
+        sb.part("   ", Color.WHITE)
+        sb.icon(OverlayIcons.battery(this, bat, if (lowBat) warn else Color.WHITE))
+        sb.part(" $bat %", if (lowBat) warn else Color.WHITE, true)
+        sb.part("   ", Color.WHITE)
+        sb.icon(OverlayIcons.chip(this, "FPS"))
+        sb.part(if (fps >= 0) " $fps" else " 0", Color.WHITE, true)
         v.text = sb
     }
 

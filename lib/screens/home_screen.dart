@@ -7,6 +7,7 @@ import '../widgets/app_picker.dart';
 import '../widgets/game_card.dart';
 import '../widgets/hud_bar.dart';
 import '../widgets/info_sheets.dart';
+import 'musik.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -40,6 +41,7 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _checkRoute();
     _load();
     _tick();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
@@ -56,7 +58,10 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _load();
+    if (state == AppLifecycleState.resumed) {
+      _load();
+      _checkRoute();
+    }
   }
 
   Future<void> _load() async {
@@ -142,16 +147,15 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _music() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: XColors.surface2,
-        duration: const Duration(seconds: 2),
-        width: 280,
-        content: const Text('Musik masih dalam pengembangan',
-            textAlign: TextAlign.center),
-      ));
+    if (MusikScreen.isOpen) return;
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const MusikScreen()));
+  }
+
+  /// Logo musik mengambang bisa meminta "buka menu musik".
+  Future<void> _checkRoute() async {
+    final r = await NativeBridge.consumeRoute();
+    if (r == 'music' && mounted) _music();
   }
 
   @override
@@ -168,24 +172,41 @@ class _HomeScreenState extends State<HomeScreen>
           Positioned.fill(
             child: Image.asset('assets/images/bg_home.webp', fit: BoxFit.fill),
           ),
-          // bar status di dalam bingkai atas
+          // tiga kotak status tetap di dalam bingkai atas
+          // kiri: CPU + RAM
           Positioned(
-            top: h * 0.052,
-            left: w * 0.23,
-            right: w * 0.23,
-            height: h * 0.075,
-            child: Center(child: HudBar(stats: _stats)),
+            left: w * 0.215,
+            width: w * 0.145,
+            top: h * 0.012,
+            height: h * 0.08,
+            child: Center(child: HudLeft(stats: _stats)),
           ),
-          // tombol musik (kiri) dan tambah (kanan)
+          // tengah (kotak kecil yang lebih tinggi): suhu, baterai, sinyal
           Positioned(
-            top: pad.top + 8,
-            left: pad.left + 14,
-            child: _iconButton(Icons.music_note_rounded, _music),
+            left: w * 0.39,
+            width: w * 0.22,
+            top: h * 0.004,
+            height: h * 0.055,
+            child: Center(child: HudCenter(stats: _stats)),
+          ),
+          // kanan: ROM + FPS
+          Positioned(
+            left: w * 0.64,
+            width: w * 0.145,
+            top: h * 0.012,
+            height: h * 0.08,
+            child: Center(child: HudRight(stats: _stats)),
+          ),
+          // tombol musik & tambah di kotak pojok
+          Positioned(
+            left: w * 0.115 - h * 0.062,
+            top: h * 0.012,
+            child: _iconButton(Icons.music_note_rounded, _music, h * 0.08),
           ),
           Positioned(
-            top: pad.top + 8,
-            right: pad.right + 14,
-            child: _iconButton(Icons.add, _loading ? null : _add, size: 28),
+            left: w * 0.885 - h * 0.062,
+            top: h * 0.012,
+            child: _iconButton(Icons.add, _loading ? null : _add, h * 0.08),
           ),
           // kartu game berdiri di atas panggung
           Positioned(
@@ -212,24 +233,24 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  Widget _iconButton(IconData icon, VoidCallback? onTap, {double size = 24}) {
+  Widget _iconButton(IconData icon, VoidCallback? onTap, double bh) {
+    final bw = bh * 1.55;
     return GestureDetector(
       onTap: onTap,
       child: Transform(
         transform: Matrix4.skewX(-0.22),
         child: Container(
-          width: 46,
-          height: 38,
+          width: bw,
+          height: bh,
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.55),
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: XColors.primary, width: 1.5),
-            boxShadow: [BoxShadow(color: XColors.primary.withOpacity(0.35), blurRadius: 10)],
+            color: Colors.black.withOpacity(0.45),
+            borderRadius: BorderRadius.circular(5),
+            border: Border.all(color: XColors.primary, width: 1.2),
           ),
           child: Transform(
               transform: Matrix4.skewX(0.22),
               alignment: Alignment.center,
-              child: Icon(icon, color: Colors.white, size: size)),
+              child: Icon(icon, color: Colors.white, size: bh * 0.62)),
         ),
       ),
     );

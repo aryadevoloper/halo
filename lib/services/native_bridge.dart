@@ -134,4 +134,51 @@ class NativeBridge {
       await _ch.invokeMethod('stopBoost');
     } catch (_) {}
   }
+
+  // ---------------------------------------------------------- musik
+
+  /// Terima perintah dari jendela mengambang (cmd: toggle/next/prev/search/playResult).
+  static void setHandler(Future<dynamic> Function(MethodCall) h) =>
+      _ch.setMethodCallHandler(h);
+
+  static Future<void> musicConfig({required bool bubble, required bool lyrics}) async {
+    try {
+      await _ch.invokeMethod('musicConfig', {'bubble': bubble, 'lyrics': lyrics});
+    } catch (_) {}
+  }
+
+  static Future<void> musicState(String title, String artist, bool playing) async {
+    try {
+      await _ch.invokeMethod(
+          'musicState', {'title': title, 'artist': artist, 'playing': playing});
+    } catch (_) {}
+  }
+
+  /// true = aplikasi di layar (logo musik disembunyikan), false = di latar belakang.
+  static Future<void> musicVisible(bool visible) async {
+    try {
+      await _ch.invokeMethod('musicVisible', {'visible': visible});
+    } catch (_) {}
+  }
+
+  static Future<void> lyricLine(String text) async {
+    try {
+      await _ch.invokeMethod('lyricLine', {'text': text});
+    } catch (_) {}
+  }
+
+  static Future<void> musicResults(List<Map<String, String>> items) async {
+    try {
+      await _ch.invokeMethod('musicResults', {'items': items});
+    } catch (_) {}
+  }
+
+  /// Rute yang diminta dari luar aplikasi (misal "music"), lalu dikosongkan.
+  static Future<String?> consumeRoute() async {
+    try {
+      return await _ch.invokeMethod<String>('consumeRoute');
+    } catch (_) {
+      return null;
+    }
+  }
 }

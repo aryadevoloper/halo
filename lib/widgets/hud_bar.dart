@@ -2,77 +2,86 @@ import 'package:flutter/material.dart';
 import '../services/native_bridge.dart';
 import '../theme.dart';
 
-/// Bar status gaya X-Boost: ikon kecil + angka, tanpa kotak.
-/// Urutan: CPU, RAM | suhu, baterai, jaringan | ROM, Hz.
-class HudBar extends StatelessWidget {
+/// Status X-Boost dibagi tiga kotak tetap sesuai bingkai di background,
+/// supaya posisinya tidak bergeser walau angkanya berubah.
+/// Kiri: CPU, RAM. Tengah: suhu, baterai, sinyal. Kanan: ROM, FPS.
+class HudLeft extends StatelessWidget {
   final DeviceStats stats;
-  const HudBar({super.key, required this.stats});
+  const HudLeft({super.key, required this.stats});
 
   @override
   Widget build(BuildContext context) {
-    final cpu = stats.cpu;
     final ramPct = stats.totalMb == 0
         ? 0
         : ((1 - stats.availMb / stats.totalMb) * 100).round();
+    return _fit(Row(mainAxisSize: MainAxisSize.min, children: [
+      _item(const _ChipIcon('CPU'), stats.cpu < 0 ? '--' : '${stats.cpu} %'),
+      const SizedBox(width: 12),
+      _item(const _ChipIcon('RAM'), '$ramPct %'),
+    ]));
+  }
+}
+
+class HudCenter extends StatelessWidget {
+  final DeviceStats stats;
+  const HudCenter({super.key, required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
     final hot = stats.tempC >= 42;
     final lowBat = stats.battery <= 15 && !stats.charging;
     final wifi = stats.net != 'Seluler' && stats.net != 'Offline';
-
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        _item(const _ChipIcon('CPU'), cpu < 0 ? '--' : '$cpu %'),
-        _gap(),
-        _item(const _ChipIcon('RAM'), '$ramPct %'),
-        _sep(),
-        _item(
-            Icon(Icons.thermostat, size: 20, color: hot ? XColors.warn : Colors.white),
-            '${stats.tempC.round()} °C',
-            color: hot ? XColors.warn : Colors.white),
-        _gap(),
-        _item(_Battery(level: stats.battery, charging: stats.charging, low: lowBat),
-            '${stats.battery} %',
-            color: lowBat ? XColors.warn : Colors.white),
-        _gap(),
-        _item(
-            Icon(
-                wifi
-                    ? Icons.wifi
-                    : (stats.net == 'Offline' ? Icons.wifi_off : Icons.signal_cellular_alt),
-                size: 19,
-                color: Colors.white),
-            stats.net),
-        _sep(),
-        _item(const Icon(Icons.storage_rounded, size: 18, color: Colors.white),
-            '${stats.romFreeGb.toStringAsFixed(0)} G'),
-        _gap(),
-        _item(const _ChipIcon('Hz'),
-            stats.hz <= 0 ? '--' : stats.hz.round().toString()),
-      ]),
-    );
+    return _fit(Row(mainAxisSize: MainAxisSize.min, children: [
+      _item(Icon(Icons.thermostat, size: 18, color: hot ? XColors.warn : Colors.white),
+          '${stats.tempC.round()} °C',
+          color: hot ? XColors.warn : Colors.white),
+      const SizedBox(width: 12),
+      _item(_Battery(level: stats.battery, charging: stats.charging, low: lowBat),
+          '${stats.battery} %',
+          color: lowBat ? XColors.warn : Colors.white),
+      const SizedBox(width: 12),
+      _item(
+          Icon(
+              wifi
+                  ? Icons.wifi
+                  : (stats.net == 'Offline' ? Icons.wifi_off : Icons.signal_cellular_alt),
+              size: 17,
+              color: Colors.white),
+          stats.net),
+    ]));
   }
+}
 
-  Widget _item(Widget icon, String text, {Color color = Colors.white}) {
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      icon,
-      const SizedBox(width: 5),
-      Text(text,
-          style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.w700,
-              fontSize: 15,
-              shadows: const [Shadow(color: Colors.black, blurRadius: 4)])),
-    ]);
+class HudRight extends StatelessWidget {
+  final DeviceStats stats;
+  final int fps; // 0 kalau belum ada pengukuran
+  const HudRight({super.key, required this.stats, this.fps = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    return _fit(Row(mainAxisSize: MainAxisSize.min, children: [
+      _item(const Icon(Icons.storage_rounded, size: 16, color: Colors.white),
+          '${stats.romFreeGb.toStringAsFixed(0)} G'),
+      const SizedBox(width: 12),
+      _item(const _ChipIcon('FPS'), '$fps'),
+    ]));
   }
+}
 
-  Widget _gap() => const SizedBox(width: 13);
+Widget _fit(Widget child) =>
+    FittedBox(fit: BoxFit.scaleDown, child: child);
 
-  Widget _sep() => Container(
-        width: 1.2,
-        height: 18,
-        margin: const EdgeInsets.symmetric(horizontal: 12),
-        color: XColors.primary.withOpacity(0.7),
-      );
+Widget _item(Widget icon, String text, {Color color = Colors.white}) {
+  return Row(mainAxisSize: MainAxisSize.min, children: [
+    icon,
+    const SizedBox(width: 4),
+    Text(text,
+        style: TextStyle(
+            color: color,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            shadows: const [Shadow(color: Colors.black, blurRadius: 4)])),
+  ]);
 }
 
 /// Ikon chip kecil berlabel (CPU / RAM / Hz), seperti pada foto referensi.

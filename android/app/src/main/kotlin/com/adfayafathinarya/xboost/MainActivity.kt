@@ -5,11 +5,12 @@ import android.content.Context
 import android.content.Intent
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
-import io.flutter.embedding.android.FlutterActivity
+import android.os.Bundle
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+class MainActivity : AudioServiceActivity() {
     private val channel = "xboost/native"
     private val reqCapture = 4242
 
@@ -17,6 +18,17 @@ class MainActivity : FlutterActivity() {
     private var pkgWaiting = ""
     private var resultWaiting: MethodChannel.Result? = null
     private var pendingBase: Map<String, Any> = emptyMap()
+    private var pendingRoute: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        pendingRoute = intent?.getStringExtra("route")
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        pendingRoute = intent.getStringExtra("route")
+    }
 
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -35,9 +47,52 @@ class MainActivity : FlutterActivity() {
     @Suppress("DEPRECATION")
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channel)
-            .setMethodCallHandler { call, result ->
+        val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channel)
+        MusicOverlayService.channel = ch
+        ch.setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "musicConfig" -> {
+                        MusicOverlayService.configure(
+                            this,
+                            call.argument<Boolean>("bubble") ?: false,
+                            call.argument<Boolean>("lyrics") ?: false
+                        )
+                        result.success(true)
+                    }
+
+                    "musicState" -> {
+                        MusicOverlayService.setState(
+                            call.argument<String>("title") ?: "",
+                            call.argument<String>("artist") ?: "",
+                            call.argument<Boolean>("playing") ?: false
+                        )
+                        result.success(true)
+                    }
+
+                    "musicVisible" -> {
+                        MusicOverlayService.setVisible(call.argument<Boolean>("visible") ?: true)
+                        result.success(true)
+                    }
+
+                    "lyricLine" -> {
+                        MusicOverlayService.setLyric(call.argument<String>("text") ?: "")
+                        result.success(true)
+                    }
+
+                    "musicResults" -> {
+                        val items = call.argument<List<Map<String, Any?>>>("items") ?: emptyList()
+                        MusicOverlayService.setResults(items.map {
+                            Pair((it["title"] as? String) ?: "", (it["artist"] as? String) ?: "")
+                        })
+                        result.success(true)
+                    }
+
+                    "consumeRoute" -> {
+                        val r = pendingRoute
+                        pendingRoute = null
+                        result.success(r)
+                    }
+
                     "permissions" -> result.success(Perms.status(this))
 
                     "openPermission" -> {

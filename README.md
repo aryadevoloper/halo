@@ -33,3 +33,13 @@ Package / applicationId: `com.adfayafathinarya.xboost`
 2. Tab Actions, jalankan "Build XBoost APK" (atau otomatis saat push).
 3. Unduh artifact `XBoost-apk`, pasang `app-release.apk`.
 Kerangka Android dan ikon dibuat otomatis oleh workflow. minSdk 26.
+
+## Musik (v3)
+
+Menu musik (tombol ♪ di layar utama), tampilan potret: cari, Home, Playlist, Unduh, Pengaturan.
+
+- Pencarian lagu/artis/album/playlist: `dart_ytmusic_api` (tanpa API key).
+- Stream & unduhan audio: `youtube_explode_dart`. Pemutar: `just_audio` + `just_audio_background`.
+- Lirik: LRCLIB (`/api/get`, cadangan `/api/search`), disimpan lokal supaya bisa offline.
+- Pengaturan: **Jendela Mengambang** (logo ♪ saat keluar aplikasi) dan **Lirik Berjalan** (teks saja, tidak bisa disentuh).
+  Keduanya butuh izin "Tampil di atas aplikasi lain".
