@@ -1,0 +1,31 @@
+name: xboost
+description: XBoost - game booster tanpa root dan tanpa Shizuku. Dibuat oleh Adfaya Fathin Arya.
+publish_to: 'none'
+version: 2.0.0+3
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  video_player: ^2.8.6
+  shared_preferences: ^2.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_launcher_icons: ^0.14.1
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/logo.png"
+  adaptive_icon_background: "#0A0305"
+  adaptive_icon_foreground: "assets/images/logo_fg.png"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/video/
+    - assets/images/

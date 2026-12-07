@@ -1,0 +1,50 @@
+name: Build XBoost APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Buat kerangka Android (gradle, wrapper, styles, ikon) di folder sementara,
+      # lalu salin tanpa menimpa file milik XBoost (manifest dan Kotlin).
+      - name: Buat kerangka Android
+        run: |
+          flutter create --org com.adfayafathinarya --project-name xboost --platforms android "$RUNNER_TEMP/gen"
+          mkdir -p android
+          cp -rn "$RUNNER_TEMP/gen/android/." android/
+          # Hapus MainActivity bawaan kalau lokasinya beda dari milik XBoost
+          find android/app/src/main -name 'MainActivity.*' ! -path '*/com/adfayafathinarya/xboost/MainActivity.kt' -delete
+
+      - name: Set minSdk 26
+        run: |
+          f=$(ls android/app/build.gradle.kts android/app/build.gradle 2>/dev/null | head -n1)
+          sed -i -E 's/minSdk(Version)?( =|) *flutter\.minSdkVersion/minSdk\1\2 26/' "$f"
+          grep -n "minSdk" "$f"
+
+      - run: flutter pub get
+
+      - name: Buat ikon aplikasi dari logo XBoost
+        run: dart run flutter_launcher_icons
+
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XBoost-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
