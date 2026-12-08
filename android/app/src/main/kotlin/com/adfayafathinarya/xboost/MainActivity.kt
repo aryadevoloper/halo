@@ -75,13 +75,13 @@ class MainActivity : AudioServiceActivity() {
                     }
 
                     "lyricLine" -> {
-                        MusicOverlayService.setLyric(call.argument<String>("text") ?: "")
+                        MusicOverlayService.pushLyric(call.argument<String>("text") ?: "")
                         result.success(true)
                     }
 
                     "musicResults" -> {
                         val items = call.argument<List<Map<String, Any?>>>("items") ?: emptyList()
-                        MusicOverlayService.setResults(items.map {
+                        MusicOverlayService.pushResults(items.map {
                             Pair((it["title"] as? String) ?: "", (it["artist"] as? String) ?: "")
                         })
                         result.success(true)

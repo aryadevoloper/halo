@@ -65,8 +65,8 @@ class MusicOverlayService : Service() {
         fun setState(t: String, a: String, p: Boolean) {
             title = t; artist = a; playing = p; instance?.updatePanel()
         }
-        fun setLyric(t: String) { lyric = t; instance?.refresh() }
-        fun setResults(r: List<Pair<String, String>>) { results = r; instance?.updateResults() }
+        fun pushLyric(t: String) { lyric = t; instance?.refresh() }
+        fun pushResults(r: List<Pair<String, String>>) { results = r; instance?.updateResults() }
     }
 
     private var wm: WindowManager? = null
@@ -270,7 +270,7 @@ class MusicOverlayService : Service() {
             setTextColor(white)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             maxLines = 1
-            isSingleLine = true
+            setSingleLine(true)
             imeOptions = EditorInfo.IME_ACTION_SEARCH
             setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
             background = GradientDrawable().apply {
