@@ -1,0 +1,29 @@
+name: Buat APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Siapkan Godot
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config
+          cp -r /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+          cp -r /root/.config/godot ~/.config/
+      - name: Ubah video loading
+        run: |
+          if [ -f assets/loading.mp4 ]; then
+            apt-get update && apt-get install -y ffmpeg
+            ffmpeg -y -i assets/loading.mp4 -vf scale=1280:-2 -c:v libtheora -q:v 7 -c:a libvorbis assets/loading.ogv
+          fi
+      - name: Ekspor APK
+        run: |
+          mkdir -p build
+          godot --headless --import || true
+          godot --headless --export-debug "Android" build/XiaoYe.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XiaoYe-APK
+          path: build/XiaoYe.apk
+          if-no-files-found: error
