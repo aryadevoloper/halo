@@ -382,8 +382,8 @@ class _UnoViewState extends State<UnoView> with SingleTickerProviderStateMixin {
 
     return LayoutBuilder(builder: (_, box) {
       final W = box.maxWidth, H = box.maxHeight;
-      final spots = seatSpots(n - 1, W, H, sh);
       final double sh = game['backs'] == null ? 84 : 100;
+      final spots = seatSpots(n - 1, W, H, sh);
       final double cw = (H * 0.19).clamp(58.0, 72.0).toDouble(); // lebar kartu
       final meRect = Rect.fromLTWH(0, H - 86, 100, 84);
       final center = Offset(W / 2, max(sh + 68, (H - 30) / 2));
