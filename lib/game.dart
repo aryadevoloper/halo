@@ -126,7 +126,7 @@ class GamePageState extends State<GamePage> {
         title: '${p['user']}',
         width: 260,
         builder: (c) => Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(p['bot'] == true ? 'Bot' : 'LV ${p['level']}', style: const TextStyle(color: accent, fontWeight: FontWeight.w900)),
+              Text(p['bot'] == true ? 'Bot' : 'LV ${p['level']}', style: TextStyle(color: accent, fontWeight: FontWeight.w900)),
               if (p['bot'] != true)
                 for (final g in games)
                   Row(children: [
