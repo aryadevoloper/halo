@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'chat.dart';
 import 'game.dart';
 import 'main.dart';
 import 'rules.dart';
