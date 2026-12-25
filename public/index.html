@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digora Market — Chat & jual beli akun game</title><link rel="icon" href="/logo.png">
+<style>
+:root{--g:#008a2b;--d:#06351a;--bg:#f3f8f4}
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--d);line-height:1.55}
+header{background:var(--g);color:#fff;text-align:center;padding:48px 20px 36px}
+header img{width:120px;height:120px;border-radius:28px;box-shadow:0 0 0 4px #fff}
+h1{font-size:2rem;margin-top:16px}
+.awning{height:22px;background:radial-gradient(circle at 20px 0,var(--g) 20px,transparent 21px) 0 0/40px 22px repeat-x}
+main{max-width:520px;margin:auto;padding:12px 20px 48px}
+.btn{display:block;text-align:center;background:var(--g);color:#fff;text-decoration:none;font-weight:700;padding:16px;border-radius:14px;margin:12px 0}
+.btn.off{background:#9bb3a2;pointer-events:none}
+small{display:block;text-align:center;opacity:.7}
+section{background:#fff;border-radius:16px;padding:18px 20px;margin-top:18px}
+h2{font-size:1.05rem;margin-bottom:8px}ul{padding-left:18px}
+</style></head><body>
+<header><img src="/logo.png" alt="Logo Digora"><h1>Digora</h1><p>Chat sambil jual beli akun game</p></header><div class="awning"></div>
+<main>
+<a class="btn off" id="dl" href="/download">APK belum tersedia</a><small id="meta"></small>
+<section><h2>Yang bisa kamu lakukan</h2><ul><li>Chat pribadi, grup, dan saluran</li><li>Kirim voice note dan foto</li><li>Pasang postingan jualan dengan #kategori dan harga</li><li>Chat penjual langsung dari postingan</li></ul></section>
+<section><h2>Yang baru</h2><p id="notes">-</p></section>
+<section><h2>Jual beli aman</h2><ul><li>Jangan pernah berikan kode OTP ke siapa pun</li><li>Untuk transaksi mahal, pakai rekber yang kamu percaya</li><li>Laporkan akun mencurigakan lewat tombol Lapor</li></ul></section>
+</main>
+<script>
+fetch('/web/info').then(r=>r.json()).then(i=>{
+ document.getElementById('notes').textContent=i.notes;
+ if(!i.size)return;const b=document.getElementById('dl');b.className='btn';b.textContent='Unduh Digora';
+ document.getElementById('meta').textContent='Versi '+i.version+' · '+(i.size/1048576).toFixed(1)+' MB · '+i.total+' unduhan';
+});
+</script></body></html>
