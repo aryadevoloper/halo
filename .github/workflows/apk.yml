@@ -17,6 +17,8 @@ jobs:
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.CAMERA"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><application android:usesCleartextTraffic="true"|' android/app/src/main/AndroidManifest.xml
           sed -i 's|uses-material-design: true|uses-material-design: true\n  assets:\n    - assets/|' pubspec.yaml
           for d in android/app/src/main/res/mipmap-*; do cp assets/ikon.png $d/ic_launcher.png; done
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/' android/app/build.gradle.kts
+          grep -q 'compileSdk = 37' android/app/build.gradle.kts
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
