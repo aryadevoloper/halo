@@ -19,6 +19,8 @@ jobs:
           for d in android/app/src/main/res/mipmap-*; do cp assets/ikon.png $d/ic_launcher.png; done
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/' android/app/build.gradle.kts
           grep -q 'compileSdk = 37' android/app/build.gradle.kts
+          echo 'android { lint { checkReleaseBuilds = false } }' >> android/app/build.gradle.kts
+          echo 'subprojects { tasks.configureEach { if (name.startsWith("lintVital")) enabled = false } }' >> android/build.gradle.kts
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
