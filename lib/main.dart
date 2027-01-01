@@ -63,7 +63,10 @@ class _GameState extends State<Game>
   }
 
   void cuddle() {
-    if (eat.isAnimating) return play('click');
+    if (eat.isAnimating) {
+      play('click');
+      return;
+    }
     play('meow');
     sleeping = false;
     act('cat_sajiao', 7);
@@ -71,7 +74,10 @@ class _GameState extends State<Game>
   }
 
   void sleep() {
-    if (eat.isAnimating) return play('click');
+    if (eat.isAnimating) {
+      play('click');
+      return;
+    }
     play('click');
     sleeping = !sleeping;
     act(sleeping ? 'cat_shuijiao' : 'cat_idle');
