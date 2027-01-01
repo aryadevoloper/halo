@@ -1,1 +1,0 @@
-Upload semua isi (termasuk folder .github) ke repo GitHub, buka tab Actions, unduh laser-drone-apk.
